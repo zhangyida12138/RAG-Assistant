@@ -1,23 +1,25 @@
-# 1 · PostgreSQL 与 MinIO
+# 1 · PostgreSQL 与 Milvus
 
 [实施指南](../../README.md) / 基础环境 · 让存储和模型可用
 
-**本节目标**　保存一份私有文件，重启后仍能完整读回。
+**本节目标**　启动关系数据库和向量数据库，理解它们各自保存的数据及本机端口边界。
 
-1. 用 Compose 项目名 `rag-assistant`。给数据库、对象存储、应用各建持久卷或配置目录。数据库仅在后端网络可达。开发期端口绑定回环地址，先检查是否与笔记站冲突。
-2. 业务库 `rag` 运行迁移，执行 `CREATE EXTENSION IF NOT EXISTS vector;`。迁移账号和运行账号分开。另给 LiteLLM 建独立库和角色，避免组件升级改到业务表。
-3. [MinIO 上游仓库](https://github.com/minio/minio)已归档。按需求保留 MinIO，但把来源、构建提交、镜像摘要、漏洞检查和后续维护责任写进部署记录。只用可核验的构建，禁止公网暴露。没有可接受的维护方案时先用测试资料验证，真实资料上线前解决维护问题。把读写封装为 S3 存储接口，方便迁移。
-4. 初始化私有桶 `rag-files` 和临时桶 `rag-tmp`。对象键使用 `tenant/kb/document/revision/original`，避免文件名碰撞。API 按权限代理下载，Worker 只操作任务关联对象，临时文件设过期规则。管理凭证只用于初始化。
-5. 规划后续服务名。以下命令在编写对应 Compose 配置后使用，各可选组件可以单独停掉。
+1. 用 Compose 项目名 `rag-assistant`。PostgreSQL 数据卷、Milvus 数据卷、Nacos 数据卷分别持久化。宿主机端口只绑定 `127.0.0.1`；Compose 内的进程通过服务名互连。
+2. PostgreSQL 只保存 Assistant 关系数据和 LiteLLM 网关数据，分别使用 `rag`、`litellm` 数据库及各自账号。此方案不安装 pgvector。
+3. Milvus 以 standalone 模式运行，并带有自己的 etcd 元数据服务和 MinIO 对象存储依赖。Milvus 的 MinIO 只给 Milvus 保存索引数据使用，不作为用户上传原件的桶。
+4. 原件存储接口和私有文件桶属于后续应用功能。需要存用户文件时，另行配置隔离的 S3 存储及 `rag-files`、`rag-tmp` 桶；不要复用 Milvus 内部 MinIO 凭证或直接将它暴露给 API 用户。
+5. 先规划 LiteLLM、Nacos、PostgreSQL 和 Milvus 的本机端口，确认不与笔记站及其他服务冲突。容器数据目录不可放进 Git。
+
+首次启动前，在本机 `.env` 中填入 `.env.example` 列出的随机凭证；如果已有 `.env`，只补齐缺少项，不要覆盖已有值。LiteLLM 模型稍后在管理页面中添加，不需要写入 `config.yaml`。
 
 ~~~sh
 docker compose -p rag-assistant config --quiet
-docker compose -p rag-assistant up -d db minio
+docker compose -p rag-assistant up -d postgres litellm nacos milvus
 docker compose -p rag-assistant ps
 docker compose -p rag-assistant stats --no-stream
 ~~~
 
-- [ ] 验收：写入一个带中文的测试文件，读回比对摘要。匿名下载失败。重建容器后文件和数据库记录仍在。删除临时对象不会影响原件。
+- [ ] 验收：PostgreSQL 中确认 `rag` 与 `litellm` 数据库分别由独立账号访问；Milvus 可连接并创建、查询一条测试向量；重启容器后关系数据、向量和服务配置仍在。确认 PostgreSQL、Milvus、Nacos 和 LiteLLM 端口只监听本机回环。
 
 ---
 
