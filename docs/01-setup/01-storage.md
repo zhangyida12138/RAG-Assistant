@@ -12,6 +12,12 @@
 
 首次启动前，在本机 `.env` 中填入 `.env.example` 列出的随机凭证；如果已有 `.env`，只补齐缺少项，不要覆盖已有值。LiteLLM 模型稍后在管理页面中添加，不需要写入 `config.yaml`。
 
+在仓库根目录执行 `make up` 启动全部服务。首次启动需要下载缺失镜像，耗时取决于镜像大小和网络。可先用 `make pull` 预下载，已有版本会跳过。只开发部分功能时，用 `make up SERVICES=postgres` 或 `make up SERVICES="postgres milvus"`，Compose 会自动启动所需依赖，其他已运行服务保持不变。`make pull` 也支持同样的服务选择。
+
+遇到 GHCR 的 `EOF` 等临时连接错误时，`make up` 和 `make pull` 会让其他镜像继续下载，再重试缺失项。若仍然失败，可用 `make up SERVICES="postgres nacos milvus"` 先启动其余服务，待网络恢复后运行 `make up` 补齐 LiteLLM。
+
+启动时 PostgreSQL 每秒检查一次 TCP 连接，etcd、MinIO 和 Milvus 每两秒检查一次，就绪后恢复常规间隔。使用支持 `start_interval` 的 Docker Engine 和 Compose。没有 Make 时可直接运行下列命令。
+
 ~~~sh
 docker compose -p rag-assistant config --quiet
 docker compose -p rag-assistant up -d postgres litellm nacos milvus
