@@ -1,7 +1,7 @@
 [project]
 name = "rag-assistant"
 version = "0.1.0"
-description = "Add your description here"
+description = "本地知识库问答服务，面向文档检索与引用溯源"
 readme = "README.md"
 authors = [
     { name = "张伟", email = "551850757@qq.com" }

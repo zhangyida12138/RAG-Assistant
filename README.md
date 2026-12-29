@@ -1,14 +1,23 @@
-# RAG-Assistant · 本地知识库问答实施指南
+# RAG-Assistant · 本地知识库问答
 
-首版是本机运行的纯后端服务。通过命令行和 REST API 导入文档、提问、查看引用；PostgreSQL、对象存储、LiteLLM 和 Nacos 都可运行在本机。原笔记继续在 RAG-Document 中编辑和授权，Assistant 通过用户授权的 HTTPS API 读取，不直连笔记站数据库。
+RAG-Assistant 计划提供命令行和 REST API，支持导入文档、提问和核对引用。笔记仍在 RAG-Document 中编辑和授权，后续通过用户授权的 HTTPS API 读取。
 
-**[从一个问答例子开始 →](docs/00-start/example.md)**　也可以直接进入 [第 0 步](docs/01-setup/00-workspace.md)。
+**当前进度**　仓库已有 Docker Compose 配置、数据库初始化脚本、LiteLLM 配置和 Python 包骨架。文档导入、检索、问答和 API 仍待实现。可先读[问答示例](docs/00-start/example.md)了解预期效果。
 
-这是开发计划。每篇只讲一个主题，读完可点页末的「下一步」。动手时按各页验收条件检查，通过后再勾选，记录提交号、环境、测试结果和遗留问题。只有明确标为“已有”的笔记接口现在可以对接。
+## 检查本地环境
+
+在仓库根目录使用 Docker Compose 检查配置并列出服务。以下命令不会启动容器。
+
+```sh
+docker compose --env-file .env.example config --quiet
+docker compose --env-file .env.example config --services
+```
+
+首次启动前，若本机还没有 `.env`，请复制 `.env.example` 为 `.env`，按注释替换示例口令和密钥。已有配置请保留。按[存储指南](docs/01-setup/01-storage.md)启动 PostgreSQL、Milvus、LiteLLM 和 Nacos。Milvus 内部使用的 MinIO 仅保存索引相关数据。
 
 ## 阅读路线
 
-保留原步骤编号。首版完成第 0–2 步和本机 Nacos 配置后，再做第 3–8 步，随后做联合验收和第 12 步。Nacos 是基础环境补充，不改变原有步骤编号。第 9–11 步及前端留到后续。
+首版按第 0–2 步、本机 Nacos 配置、第 3–8 步、联合验收和第 12 步推进。验收通过后再勾选，记录提交号、环境、测试结果和遗留问题。第 13 步和扩展章节按需实施。
 
 ### 入门 · 看懂一次问答
 
@@ -18,7 +27,7 @@
 ### 基础环境 · 让存储和模型可用
 
 - [0 · 项目与机器配置](docs/01-setup/00-workspace.md)
-- [1 · PostgreSQL 与 MinIO](docs/01-setup/01-storage.md)
+- [1 · PostgreSQL 与 Milvus](docs/01-setup/01-storage.md)
 - [2 · LiteLLM 自建网关](docs/01-setup/02-litellm.md)
 - [Nacos · Skills 与运行配置管理](docs/01-setup/nacos-skills.md)
 
@@ -38,6 +47,10 @@
 
 - [五项技术联合验收](docs/04-release/checklist.md)
 - [12 · 评测、部署与恢复](docs/04-release/12-operations.md)
+
+### 首版验收后 · 按实测数据优化
+
+- [13 · 运行时成本与延迟优化](docs/04-release/13-runtime-optimizations.md)
 
 ### 后续扩展 · 按需接入
 

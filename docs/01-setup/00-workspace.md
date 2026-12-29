@@ -50,4 +50,4 @@ Nacos 保存可调整的 Skill 清单、提示词版本、启停开关和非敏�
 
 ---
 
-[上一步 · 架构与组件分工](../00-start/architecture.md)　|　[返回目录](../../README.md)　|　[下一步 · 1 · PostgreSQL 与 MinIO](../01-setup/01-storage.md)
+[上一步 · 架构与组件分工](../00-start/architecture.md)　|　[返回目录](../../README.md)　|　[下一步 · 1 · PostgreSQL 与 Milvus](../01-setup/01-storage.md)
