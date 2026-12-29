@@ -6,7 +6,7 @@ RAG-Assistant 计划提供命令行和 REST API，支持导入文档、提问和
 
 ## 代码结构
 
-[Python 源码](src/rag_assistant/)按服务层、业务层、基础设施层组织。API 和 Worker 负责接收请求和任务，业务层负责问答、检索和导入，基础设施层封装模型和存储客户端。详见[架构与调用路径](docs/00-start/architecture.md)和[目录说明](docs/01-setup/00-workspace.md)。
+[Python 源码](src/rag_assistant/)按服务层、业务层、基础设施层组织。计划由 API 接收请求，Worker 执行导入，自托管 Aegra 运行 LangGraph Agent，不部署 LangGraph Agent Server。业务层负责问答、检索和导入，基础设施层封装模型和存储客户端。详见[架构与调用路径](docs/00-start/architecture.md)和[目录说明](docs/01-setup/00-workspace.md)。
 
 在仓库根目录用 Python 3.14 运行 `python -m unittest discover -s tests` 检查分层依赖，无需启动容器。
 
@@ -42,6 +42,7 @@ docker compose --env-file .env.example config --services
 - [3 · 身份、权限和数据表](docs/02-rag/03-access.md)
 - [4 · 文档切分与向量入库](docs/02-rag/04-ingestion.md)
 - [5 · LangGraph 问答与引用](docs/02-rag/05-graph.md)
+- [5A · 用 Aegra 部署 LangGraph Agent](docs/02-rag/05a-aegra.md)
 
 ### 后端服务 · 调用、排查和文件解析
 
@@ -72,6 +73,7 @@ docker compose --env-file .env.example config --services
 - [ ] 用 LiteLLM 发出一条聊天请求和一条向量请求，记下维度。
 - [ ] 用本机 Nacos 发布并读取一个版本化 Skill 配置，确认未注册实现不会被执行。
 - [ ] 导入《差旅办法》，先看检索排名，再接生成和引用。
+- [ ] 用 Aegra 加载问答图，通过业务 API 验证带引用问答、撤权与运行服务故障。
 - [ ] 用 A、B 两账号验证 7 天改 5 天、无证据拒答和撤权。
 - [ ] 保存第一份评测结果，然后按第 6–8 步完成后端并执行第 12 步验收。
 

@@ -23,12 +23,14 @@ nvidia-smi
 
 ```text
 RAG-Assistant/
+  aegra.json                图与认证入口（规划）
   compose.yaml              本地基础服务
   .env.example              本地配置模板
   infra/                    容器挂载配置与初始化脚本
   pyproject.toml            Python 包和命令行入口
   src/rag_assistant/
     services/
+      aegra/                Aegra 内部认证入口（规划）
       api/                  HTTP 请求与身份认证
       cli/                  REST 客户端
       worker/               后台任务入口
@@ -38,6 +40,7 @@ RAG-Assistant/
       ingestion/            文档切分与版本发布
       skills/               技能实现与注册
     infrastructure/
+      aegra/                API 调用 Aegra 的客户端（规划）
       gateway/              LiteLLM
       config/               环境变量与 Nacos
       sandbox/              OpenSandbox

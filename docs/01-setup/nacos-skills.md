@@ -30,6 +30,18 @@ Compose 内的 API/Worker -> http://nacos:8848
 
 端口和单机 Docker 部署细节按 [Nacos 官方单机部署文档](https://www.nacos.io/en/docs/latest/manual/admin/deployment/deployment-standalone/)与[端口说明](https://www.nacos.io/en/docs/latest/manual/admin/deployment/deployment-overview/)核对。
 
+## 本机应用账号验证
+
+在仓库根目录的 .env 中设置 NACOS_SERVER_ADDR、NACOS_NAMESPACE_ID、NACOS_USERNAME 和 NACOS_PASSWORD。命名空间填写控制台显示的 ID，名称 local 可能与 ID 不同。应用账号与服务端 NACOS_AUTH_* 配置分开管理。
+
+在仓库根目录执行以下命令。uv 将变量加载到当前检查进程，客户端登录后只读请求 RAG-RUNTIME 分组中的 models.yaml，不输出配置正文或令牌。
+
+~~~sh
+uv run --no-project --env-file .env python src/rag_assistant/infrastructure/config/nacos.py
+~~~
+
+若提示配置不存在，检查命名空间 ID、分组和文件名，并确认配置已发布。此检查不负责创建配置、监听变更或加载快照。
+
 ## 建议的 Skill 配置字段
 
 ```yaml

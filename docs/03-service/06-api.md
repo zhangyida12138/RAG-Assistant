@@ -6,6 +6,8 @@
 
 CLI 调用与未来客户端相同的 REST API，避免维护两套业务逻辑。开发时可在回环地址使用 FastAPI 自带的接口文档调试。首版无需构建或部署业务前端。
 
+`POST /api/v1/ask` 由业务 API 鉴权后调用 [Aegra 上的问答图](../02-rag/05a-aegra.md)。只返回校验后的答案和引用，禁止透传内部图状态。Aegra 不可用时返回 503，等待超时返回 504，均与资料不足的正常拒答区分。
+
 | 操作 | 拟建接口 | 预期结果 |
 | --- | --- | --- |
 | 查看可用知识库 | `GET /api/v1/kbs` | 只返回当前身份可读范围 |
@@ -19,4 +21,4 @@ CLI 调用与未来客户端相同的 REST API，避免维护两套业务逻辑�
 
 ---
 
-[上一步 · 5 · LangGraph 问答与引用](../02-rag/05-graph.md)　|　[返回目录](../../README.md)　|　[下一步 · 7 · Langfuse 观测](../03-service/07-langfuse.md)
+[上一步 · 5A · 用 Aegra 部署 Agent](../02-rag/05a-aegra.md)　|　[返回目录](../../README.md)　|　[下一步 · 7 · Langfuse 观测](../03-service/07-langfuse.md)
