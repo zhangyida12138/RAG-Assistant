@@ -1,4 +1,4 @@
-.PHONY: up pull
+.PHONY: up pull test
 
 # Let other registries finish even if one disconnects. The second pass
 # retries only missing images and propagates any remaining error.
@@ -11,3 +11,6 @@ up:
 pull:
 	$(PULL_MISSING) --ignore-pull-failures $(SERVICES)
 	$(PULL_MISSING) $(SERVICES)
+
+test:
+	uv run python -m unittest discover -s tests -v

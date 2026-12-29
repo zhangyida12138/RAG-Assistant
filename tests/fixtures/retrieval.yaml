@@ -1,0 +1,17 @@
+version: 1
+retrieval:
+  vector:
+    enabled: true
+    top_k: 15
+    metric: COSINE
+  keyword:
+    enabled: true
+    top_k: 15
+  fusion:
+    method: rrf
+    k: 60
+  rerank:
+    enabled: false
+  context:
+    top_k: 5
+    max_tokens: 4000

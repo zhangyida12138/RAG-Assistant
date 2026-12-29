@@ -36,6 +36,7 @@ docker compose --env-file .env.example config --services
 - [1 · PostgreSQL 与 Milvus](docs/01-setup/01-storage.md)
 - [2 · LiteLLM 自建网关](docs/01-setup/02-litellm.md)
 - [Nacos · Skills 与运行配置管理](docs/01-setup/nacos-skills.md)
+- [动手实现 · Nacos 强类型配置与字段迁移](docs/01-setup/nacos-schema-guide.md)
 
 ### 核心问答 · 从文件到可核对的答案
 

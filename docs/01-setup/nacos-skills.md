@@ -32,15 +32,9 @@ Compose 内的 API/Worker -> http://nacos:8848
 
 ## 本机应用账号验证
 
-在仓库根目录的 .env 中设置 NACOS_SERVER_ADDR、NACOS_NAMESPACE_ID、NACOS_USERNAME 和 NACOS_PASSWORD。命名空间填写控制台显示的 ID，名称 local 可能与 ID 不同。应用账号与服务端 NACOS_AUTH_* 配置分开管理。
+在仓库根目录的 `.env` 中设置 `NACOS_SERVER_ADDRESS=http://127.0.0.1:8848`、`NACOS_NAMESPACE_ID`、`NACOS_USERNAME` 和 `NACOS_PASSWORD`。命名空间填写控制台显示的实际 ID。应用账号与服务端 `NACOS_AUTH_*` 配置分开管理。
 
-在仓库根目录执行以下命令。uv 将变量加载到当前检查进程，客户端登录后只读请求 RAG-RUNTIME 分组中的 models.yaml，不输出配置正文或令牌。
-
-~~~sh
-uv run --no-project --env-file .env python src/rag_assistant/infrastructure/config/nacos.py
-~~~
-
-若提示配置不存在，检查命名空间 ID、分组和文件名，并确认配置已发布。此检查不负责创建配置、监听变更或加载快照。
+旧的单文件检查入口已改为包。按照[强类型配置实施指南](nacos-schema-guide.md)先离线验证模型，再实现客户端并读取 `RAG-RUNTIME / retrieval.yaml`。联调只输出结构版本和召回数量，不输出配置正文或令牌。
 
 ## 建议的 Skill 配置字段
 
