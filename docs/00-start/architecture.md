@@ -2,38 +2,58 @@
 
 [实施指南](../../README.md) / 入门 · 看懂一次问答
 
-**本节目标**　沿图分别走一遍文件导入和用户提问的路径。
+## 三层代码结构
+
+源码位于 `src/rag_assistant/`，三个层级打包在一起。API 和 Worker 可以分进程运行。当前已建立包结构，图中业务流程仍待实现。
+
+| 层级 | 职责 | 依赖规则 |
+| --- | --- | --- |
+| `services` | CLI 调用 HTTP，API 认证并转换请求，Worker 领取任务 | 调用业务用例。启动时可装配基础设施客户端 |
+| `business` | 问答编排、检索授权、文档导入、技能注册 | 调用基础设施，避免依赖 HTTP 请求或 Worker 上下文 |
+| `infrastructure` | 模型网关、配置、存储、连接器、沙箱、中间件、MCP 和观测 | 不导入业务层或服务层 |
+
+例如，调整召回排序时修改 `business/retrieve_agent`，替换向量库时修改 `infrastructure/storage`。根目录的 `infra/` 只放部署配置与初始化脚本。新增业务 Agent 时按用例建包，通用的模型调用和存储访问继续复用。
+
+## 导入与问答路径
 
 ~~~mermaid
 flowchart TD
-  W[本地 CLI / API 客户端] --> A[FastAPI 鉴权与文档接口]
-  F[后续飞书长连接进程] --> A
-  A --> Q[LangGraph 问答流程]
-  A --> D[(PostgreSQL + pgvector)]
-  A --> S[(MinIO 私有文件)]
-  D -->|任务| I[后台 Worker]
-  I --> S
-  I -->|复杂文件| X[OpenSandbox]
-  I -->|分段与索引| D
-  I --> G[LiteLLM Proxy]
-  A --> C[Nacos 配置中心]
-  I --> C
-  Q --> K[受控 Skill 执行器]
-  K --> C
-  Q --> D
-  Q --> G
-  G --> M[本地推理服务]
-  Q -->|后续按用户授权读取| N[RAG-Document Open API]
-  I -.后期同步.-> N
-  Q -.脱敏追踪.-> L[Langfuse]
-  I -.脱敏追踪.-> L
+  subgraph services[服务层]
+    W[CLI] -->|HTTP| A[API]
+    I[Worker]
+  end
+  subgraph business[业务层]
+    A -->|提交文档| B[ingestion]
+    I -->|执行导入| B
+    A -->|提问| Q[qa_agent]
+    Q --> R[retrieve_agent]
+    Q --> K[skills]
+  end
+  subgraph infrastructure[基础设施层]
+    B --> S[storage]
+    B -->|复杂文件| X[sandbox]
+    B --> G[gateway]
+    R --> S
+    R --> G
+    Q --> G
+    K --> C[config]
+    Q -.脱敏追踪.-> L[observability]
+  end
+  S --> D[(PostgreSQL)]
+  S --> V[(Milvus)]
+  S --> O[独立原件存储]
+  G --> M[LiteLLM]
+  C --> N[Nacos]
+  L --> F[Langfuse]
 ~~~
+
+## 组件选择
 
 | 选择 | 它解决什么问题 | 首版边界 |
 | --- | --- | --- |
 | Python、FastAPI、Pydantic、SQLAlchemy、Alembic | 接口校验、业务逻辑、数据库迁移都能自动测试 | API 和 Worker 共用一个 Python 包，分进程运行 |
-| PostgreSQL + [pgvector](https://github.com/pgvector/pgvector) | 权限、文档版本、向量可在一次查询和事务中处理 | 小规模精确搜索，先用数据库任务表，暂缓独立向量库和消息队列 |
-| MinIO | 保存原文件，便于预览、重新解析和恢复 | 私有桶，应用通过 S3 接口访问，权属存在数据库 |
+| PostgreSQL 与 Milvus | 前者管理权限、文档版本、片段和任务，后者按片段 ID 检索向量 | 索引就绪后发布版本，返回正文前复核权限与版本 |
+| 独立 S3 存储 | 保存原文件，便于重新解析和恢复 | 需单独配置，Milvus 内部 MinIO 专供索引使用 |
 | LiteLLM 自建代理 | 应用只认统一模型名，方便换模型、限流、计量 | 生成、向量各一个别名，上游另行运行推理服务 |
 | Nacos | 集中管理本机运行参数、Skill 清单、提示词版本和功能开关 | 单机本地部署；配置描述能力，Python 实现仍由 Git 管理，只调用白名单实现；不从配置中心下载并执行任意代码 |
 | LangGraph + LangChain 组件 | 用显式分支控制查证、拒答和重试，复用切分与模型客户端 | 固定的[先检索再生成流程](https://docs.langchain.com/oss/python/langchain/retrieval)，模型无权自行调工具 |

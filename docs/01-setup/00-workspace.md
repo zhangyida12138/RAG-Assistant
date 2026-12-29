@@ -19,28 +19,37 @@ nvidia-smi
 
 先估算再实测。可先按 16 GB 内存尝试小模型和核心服务，全套同机优先预留 32 GB 以上，模型权重、上下文和并发另计。这是规划起点，未在你的机器压测。若只有 4 GB，优先将推理和观测拆到其他内网主机，避免拖慢笔记。10 万个 1024 维 float32 向量本体约 391 MiB，另算原件、文本、索引、模型、日志和备份。
 
-建议逐步创建以下目录，避免第一天写大量空模块。
+源码按[三层架构](../00-start/architecture.md)组织。下方列出当前目录及后续按需添加的迁移和评测目录。
 
 ```text
 RAG-Assistant/
-  README.md                 阅读导航
-  compose.yaml              核心服务及可选 profiles
-  .env.example              仅示例，真实值保留在本机
-  infra/                    LiteLLM、Nacos、反向代理、Langfuse、沙箱配置
-  pyproject.toml          用 uv 锁定 Python 依赖
-  migrations/             数据库变更
+  compose.yaml              本地基础服务
+  .env.example              本地配置模板
+  infra/                    容器挂载配置与初始化脚本
+  pyproject.toml            Python 包和命令行入口
   src/rag_assistant/
-    api/                  鉴权、文档、问答、回调
-    ingestion/            校验、解析、切分、建索引
-    retrieval/            权限过滤、检索、排序
-    graph/                问答节点、提示词版本
-    skills/               受版本控制的 Skill 实现与注册表
-    connectors/           feishu、rag_document
-    worker/               任务领取、重试、清理
-  cli/                      调用后端接口的命令行工具
-  tests/                    单元、接口、端到端、故障注入
-  eval/                     虚构资料和标准问题
-  docs/                     部署手册、数据流、验收记录
+    services/
+      api/                  HTTP 请求与身份认证
+      cli/                  REST 客户端
+      worker/               后台任务入口
+    business/
+      qa_agent/             LangGraph 问答编排与引用
+      retrieve_agent/       权限过滤、召回和排序
+      ingestion/            文档切分与版本发布
+      skills/               技能实现与注册
+    infrastructure/
+      gateway/              LiteLLM
+      config/               环境变量与 Nacos
+      sandbox/              OpenSandbox
+      middlewares/          通用请求中间件
+      mcp/                  MCP 协议适配
+      observability/        追踪与评测
+      storage/              PostgreSQL、Milvus、对象存储
+      connectors/           外部系统客户端
+  tests/                    架构检查和业务测试
+  migrations/               数据库变更（规划）
+  eval/                     评测资料（规划）
+  docs/                     实施指南与验收记录
 ```
 
 Nacos 保存可调整的 Skill 清单、提示词版本、启停开关和非敏感运行参数；Skill 的 Python 代码及依赖仍在仓库中评审、测试和发布。数据库口令、模型密钥、OAuth 凭证不放进明文配置。服务只按配置选择代码内已注册的实现，不执行 Nacos 下发的任意脚本。

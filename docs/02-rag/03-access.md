@@ -12,7 +12,7 @@
 | knowledge_bases、members | kb_id、user_id、role、渠道开关 | 所有者管理，编辑者上传修改，阅读者查询 |
 | documents | id、kb_id、source、connection_id、external_id、active_revision、status | 稳定文档 ID，外部文档按连接和来源 ID 去重 |
 | revisions | doc_id、revision_id、source_version、hash、object_key、parser_version | 每次修改独立记录，可定位原件 |
-| chunks | revision_id、ordinal、heading、page、text、embedding、index_profile | 保留出处，向量列用实测 vector(D) |
+| chunks | chunk_id、revision_id、ordinal、heading、page、text、index_profile | PostgreSQL 保留出处，Milvus 按 chunk_id 关联向量 |
 | jobs | type、dedup_key、attempts、lease_until、next_run、status | 防止重复执行，进程崩溃后接管 |
 | connections、sync_runs | user_id、授权范围、凭证引用、cursor、last_success | 管理笔记授权、同步和失效 |
 | requests、citations、feedback | request_id、user_id、channel、revision_id、chunk_id、评分 | 追查回答和引用，默认不长期保存原始问答 |

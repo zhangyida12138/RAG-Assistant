@@ -4,6 +4,12 @@ RAG-Assistant 计划提供命令行和 REST API，支持导入文档、提问和
 
 **当前进度**　仓库已有 Docker Compose 配置、数据库初始化脚本、LiteLLM 配置和 Python 包骨架。文档导入、检索、问答和 API 仍待实现。可先读[问答示例](docs/00-start/example.md)了解预期效果。
 
+## 代码结构
+
+[Python 源码](src/rag_assistant/)按服务层、业务层、基础设施层组织。API 和 Worker 负责接收请求和任务，业务层负责问答、检索和导入，基础设施层封装模型和存储客户端。详见[架构与调用路径](docs/00-start/architecture.md)和[目录说明](docs/01-setup/00-workspace.md)。
+
+在仓库根目录用 Python 3.14 运行 `python -m unittest discover -s tests` 检查分层依赖，无需启动容器。
+
 ## 检查本地环境
 
 在仓库根目录使用 Docker Compose 检查配置并列出服务。以下命令不会启动容器。

@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from rag-assistant!")
+"""RAG-Assistant 本地知识库问答。"""
